@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #1e293b;
+      font-family: Arial, sans-serif;
+    }
+
+    .calculator {
+      width: 320px;
+      padding: 20px;
+      background: #0f172a;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    #display {
+      width: 100%;
+      height: 70px;
+      margin-bottom: 16px;
+      padding: 0 14px;
+      font-size: 2rem;
+      text-align: right;
+      color: #fff;
+      background: #1e293b;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 60px;
+      font-size: 1.3rem;
+      color: #fff;
+      background: #334155;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #475569; }
+    button:active { transform: scale(0.96); }
+
+    .op { background: #f59e0b; }
+    .op:hover { background: #fbbf24; }
+    .clear { background: #dc2626; }
+    .clear:hover { background: #ef4444; }
+    .equals { background: #16a34a; grid-row: span 2; height: auto; }
+    .equals:hover { background: #22c55e; }
+    .zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <input type="text" id="display" placeholder="0" readonly>
+
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button onclick="backspace()">⌫</button>
+      <button class="op" onclick="append('/')">÷</button>
+      <button class="op" onclick="append('*')">×</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button class="op" onclick="append('-')">−</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button class="op" onclick="append('+')">+</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button class="equals" onclick="calculate()">=</button>
+
+      <button class="zero" onclick="append('0')">0</button>
+      <button onclick="append('.')">.</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+
+    // Add a number or operator to the display
+    function append(value) {
+      display.value += value;
+    }
+
+    // Reset the calculator
+    function clearDisplay() {
+      display.value = "";
+    }
+
+    // Delete the last character
+    function backspace() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    // Evaluate the expression and show the result
+    function calculate() {
+      const expression = display.value;
+      if (expression === "") return;
+
+      // Only allow digits, operators and decimal point
+      if (!/^[0-9+\-*/.]+$/.test(expression)) {
+        display.value = "Error";
+        return;
+      }
+
+      try {
+        const result = Function('"use strict"; return (' + expression + ')')();
+        if (!isFinite(result)) {
+          display.value = "Cannot divide by 0";
+        } else {
+          display.value = Number(result.toFixed(10));
+        }
+      } catch (e) {
+        display.value = "Error";
+      }
+    }
+
+    // Keyboard support
+    document.addEventListener("keydown", (e) => {
+      if ("0123456789+-*/.".includes(e.key)) append(e.key);
+      else if (e.key === "Enter") calculate();
+      else if (e.key === "Backspace") backspace();
+      else if (e.key === "Escape") clearDisplay();
+    });
+  </script>
+
+</body>
+</html>
+
